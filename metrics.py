@@ -1,9 +1,3 @@
-"""
-metrics.py - Evaluation metrics
-
-Computes retrieval metrics: Hit@K, NDCG@K, MRR, MAP, Recall@K
-"""
-
 import numpy as np
 from typing import List, Dict, Tuple, Any
 

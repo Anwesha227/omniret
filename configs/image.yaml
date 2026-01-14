@@ -127,12 +127,12 @@ MSCOCO_i2t:
     dataset_split: test
     image_root: image-tasks/
     eval_type: local
-VisualNews_i2t:
-    dataset_parser: image_i2t
-    dataset_name: VisualNews_i2t
-    dataset_split: test
-    image_root: image-tasks/
-    eval_type: local
+# VisualNews_i2t:
+#     dataset_parser: image_i2t
+#     dataset_name: VisualNews_i2t
+#     dataset_split: test
+#     image_root: image-tasks/
+#     eval_type: local
 # RET t -> i
 VisDial:
     dataset_parser: image_t2i
@@ -146,12 +146,12 @@ MSCOCO_t2i:
     dataset_split: test
     image_root: image-tasks/
     eval_type: local
-VisualNews_t2i:
-    dataset_parser: image_t2i
-    dataset_name: VisualNews_t2i
-    dataset_split: test
-    image_root: image-tasks/
-    eval_type: local
+# VisualNews_t2i:
+#     dataset_parser: image_t2i
+#     dataset_name: VisualNews_t2i
+#     dataset_split: test
+#     image_root: image-tasks/
+#     eval_type: local
 WebQA:
     dataset_parser: image_t2i
     dataset_name: WebQA

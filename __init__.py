@@ -1,10 +1,3 @@
-"""
-omniret - Evaluation package for Omni-Embed on MMEB-V2
-
-Usage:
-    python -m omniret.evaluate --config configs/visdoc.yaml --output_dir results/
-"""
-
 from .distributed import (
     init_distributed,
     cleanup_distributed,

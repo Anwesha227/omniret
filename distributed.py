@@ -1,15 +1,3 @@
-"""
-distributed.py - General distributed training utilities
-
-Supports multiple launch methods:
-- torchrun / torch.distributed.launch
-- SLURM srun
-- Manual multi-node setup
-- Single GPU (no distributed)
-
-The code auto-detects the environment and sets up accordingly.
-"""
-
 import os
 import socket
 import datetime
@@ -88,15 +76,6 @@ def _setup_env_from_mpi():
     
     if "OMPI_COMM_WORLD_SIZE" in os.environ:
         os.environ.setdefault("WORLD_SIZE", os.environ["OMPI_COMM_WORLD_SIZE"])
-
-
-def _setup_env_from_pbs():
-    """
-    Map PBS/Torque environment variables to PyTorch distributed format.
-    """
-    if "PBS_NODENUM" in os.environ:
-        # PBS doesn't directly provide rank, need to compute from node info
-        pass  # Implementation depends on specific PBS setup
 
 
 def setup_distributed_env():

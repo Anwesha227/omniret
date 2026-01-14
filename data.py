@@ -1,9 +1,3 @@
-"""
-data.py - Data loading utilities
-
-Bridges VLM2Vec dataset format to our model's expected inputs.
-"""
-
 import numpy as np
 import torch
 from PIL import Image
@@ -78,10 +72,7 @@ class EvalCollator:
             raise ValueError(f"encode_side must be 'qry' or 'cand', got {encode_side}")
         self.encode_side = encode_side
     
-    def __call__(
-        self,
-        examples: List[Dict]
-    ) -> Tuple[List[str], List[Optional[List[Image.Image]]], List[Dict]]:
+    def __call__(self, examples: List[Dict]) -> Tuple[List[str], List[Optional[List[Image.Image]]], List[Dict]]:
         """
         Collate batch of examples.
         

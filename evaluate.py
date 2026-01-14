@@ -1,17 +1,3 @@
-"""
-evaluate.py - Main evaluation script
-
-Usage:
-    # Single GPU
-    python -m omniret.evaluate --config configs/visdoc.yaml --output_dir results/
-    
-    # Multi-GPU with torchrun
-    torchrun --nproc_per_node=4 -m omniret.evaluate --config configs/visdoc.yaml --output_dir results/
-    
-    # Multi-GPU with SLURM
-    srun --ntasks=4 python -m omniret.evaluate --config configs/visdoc.yaml --output_dir results/
-"""
-
 import argparse
 import json
 import os
@@ -19,6 +5,8 @@ import pickle
 import random
 import time
 import yaml
+import warnings
+import logging
 
 from .distributed import (
     init_distributed,
@@ -33,10 +21,16 @@ from .model import OmniEmbedModel, ModelConfig
 from .data import encode_dataset
 from .metrics import evaluate_retrieval
 
-# VLM2Vec imports for dataset loading (copied into omniret/src/)
-from .src.data.eval_dataset.base_eval_dataset import AutoEvalPairDataset, generate_cand_dataset
-from .src.arguments import ModelArguments, DataArguments
+# VLM2Vec imports 
+from src.data.eval_dataset.base_eval_dataset import AutoEvalPairDataset, generate_cand_dataset
+from src.arguments import ModelArguments, DataArguments
 
+# Suppress audio warnings
+class AudioWarningFilter(logging.Filter):
+    def filter(self, record):
+        return "System prompt modified" not in record.getMessage()
+
+logging.getLogger().addFilter(AudioWarningFilter())
 
 def evaluate_single_dataset(
     model: OmniEmbedModel,
@@ -80,10 +74,13 @@ def evaluate_single_dataset(
     # Check cache (all ranks check, ensures consistency)
     barrier()  # Ensure all ranks see the same file state
     if skip_existing and os.path.exists(paths["scores"]):
-        print_main(f"Skipping (results exist): {paths['scores']}")
         if is_main_process():
             with open(paths["scores"]) as f:
-                return json.load(f)
+                scores = json.load(f)
+            print_main(f"Skipping (cached): {dataset_name}")
+            for metric, value in scores.items():
+                print_main(f"  {metric}: {value:.4f}" if isinstance(value, float) else f"  {metric}: {value}")
+            return scores
         return {}
     
     # Prepare data paths
@@ -233,6 +230,10 @@ def main():
                         help="Maximum image pixels")
     parser.add_argument("--min_pixels", type=int, default=64*14*14,
                         help="Minimum image pixels")
+    parser.add_argument("--video_max_pixels", type=int, default=64*28*28,
+                        help="Maximum video frame pixels")
+    parser.add_argument("--video_min_pixels", type=int, default=32*14*14,
+                        help="Minimum video frame pixels")
     
     # Runtime arguments
     parser.add_argument("--batch_size", type=int, default=1,
@@ -275,7 +276,11 @@ def main():
         model_name=args.model_name,
         max_pixels=args.max_pixels,
         min_pixels=args.min_pixels,
+        video_max_pixels=args.video_max_pixels,
+        video_min_pixels=args.video_min_pixels,
     )
+    print_main(f"[DEBUG] max_pixels={args.max_pixels}, min_pixels={args.min_pixels}")
+    print_main(f"[DEBUG] video_max_pixels={args.video_max_pixels}, video_min_pixels={args.video_min_pixels}")
     model = OmniEmbedModel(model_config, device)
     
     barrier()

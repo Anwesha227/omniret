@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Logs
+logs/
+*.log
+
+# Slurm
+slurm-*.out
+slurm-*.err
+
+# Scripts (job runners, not real code)
+scripts/
+
+# macOS junk
+.DS_Store
+
+# Caches
+.cache/
+wandb/
+
+# Conda / env
+.env
+.venv
