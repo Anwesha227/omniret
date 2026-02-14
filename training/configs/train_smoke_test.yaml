@@ -1,0 +1,11 @@
+# Minimal config for Phase 1 smoke test.
+# Single MMEB subset to verify the pipeline works end-to-end.
+
+MSCOCO_t2i:
+    dataset_parser: mmeb
+    dataset_name: TIGER-Lab/MMEB-train
+    subset_name: MSCOCO_t2i
+    dataset_split: original
+    image_dir: vlm2vec_train/MMEB-train/image
+    num_sample_per_subset: 1000
+    weight: 1
